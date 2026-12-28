@@ -240,22 +240,24 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
 
 /* Фото на белом мате, как на выставке */
 .card-image {
-  aspect-ratio: 4 / 3;
   background-color: var(--mat);
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   padding: 16px;
-  overflow: hidden;
   box-shadow: inset 0 0 0 1px var(--mat-line);
+  min-height: 200px;
+  max-height: 420px;
 }
 
 .card-image img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
   display: block;
+  max-width: 100%;
+  max-height: 100%;
+  width: auto;
+  height: auto;
+  object-fit: contain;
   background: transparent;
   transition: transform .4s ease, opacity .25s ease;
 }
@@ -529,7 +531,11 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
     gap: 1.3rem;
     grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   }
-  .card-image { padding: 12px; }
+  .card-image {
+    padding: 12px;
+    min-height: 160px;
+    max-height: 320px;
+  }
 
   .lightbox-close { top: 10px; right: 15px; font-size: 2.2rem; }
   .lightbox-nav { width: 44px; height: 44px; font-size: 1.1rem; }
