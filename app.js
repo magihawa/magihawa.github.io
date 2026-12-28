@@ -149,8 +149,6 @@
     img.alt = art.title || '';
     img.loading = isFirst ? 'eager' : 'lazy';
     img.decoding = 'async';
-    img.width = 400;
-    img.height = 300;
     img.classList.add('loading');
     if (isFirst) img.fetchPriority = 'high';
     img.onerror = function () {
