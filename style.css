@@ -432,6 +432,7 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   touch-action: manipulation;
 }
 
+/* Одна рамка — мат контейнера, без второй тени у img */
 .lightbox-image-wrap {
   position: relative;
   display: flex;
@@ -451,7 +452,7 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   height: auto;
   object-fit: contain;
   background: #f4f1ec;
-  box-shadow: 0 0 0 6px #f4f1ec, 0 0 0 7px rgba(0,0,0,.35);
+  box-shadow: none;
   transition: opacity .18s ease, transform .25s ease;
   cursor: zoom-in;
 }
@@ -471,7 +472,7 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   position: absolute;
   width: 36px;
   height: 36px;
-  border: 3px solid rgba(255,255,255,.4);
+  border: 3px solid rgba(0,0,0,.15);
   border-top-color: #b08b5e;
   border-radius: 50%;
   animation: spin .8s linear infinite;
@@ -736,7 +737,7 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   }
   .card-meta { flex-wrap: wrap; gap: .35rem; }
 
-  /* Лайтбокс на мобильном — рамка со всех сторон */
+  /* Лайтбокс на мобильном — одна рамка, мат со всех сторон */
   .lightbox { padding: 0; }
   .lightbox-content {
     max-width: 100vw;
@@ -749,7 +750,7 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   }
   .lightbox-content img {
     max-height: 62vh;
-    box-shadow: 0 0 0 4px #f4f1ec, 0 0 0 5px rgba(0,0,0,.35);
+    box-shadow: none;
   }
   .lightbox-caption { padding: .75rem 1rem; font-size: 1rem; }
   .lightbox-tech { font-size: .75rem; }
