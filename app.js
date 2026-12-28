@@ -11,9 +11,9 @@
     try { localStorage.setItem(STORAGE_KEY, theme); } catch (e) {}
   }
 
-  const saved = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } })();
+  const savedTheme = (() => { try { return localStorage.getItem(STORAGE_KEY); } catch (e) { return null; } })();
   const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-  applyTheme(saved || (prefersDark ? 'dark' : 'light'));
+  applyTheme(savedTheme || (prefersDark ? 'dark' : 'light'));
 
   themeToggle.addEventListener('click', () => {
     applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
@@ -24,20 +24,27 @@
   /* ================= DOM ================= */
   const galleryRoot     = document.getElementById('galleryRoot');
   const categoryFilters = document.getElementById('categoryFilters');
+  const searchInput     = document.getElementById('searchInput');
   const lightbox        = document.getElementById('lightbox');
   const lightboxImage   = document.getElementById('lightboxImage');
   const lightboxCaption = document.getElementById('lightboxCaptionText');
+  const lightboxTech    = document.getElementById('lightboxTech');
+  const lightboxDesc    = document.getElementById('lightboxDesc');
   const lightboxCounter = document.getElementById('lightboxCounter');
   const lightboxClose   = document.getElementById('lightboxClose');
   const lightboxPrev    = document.getElementById('lightboxPrev');
   const lightboxNext    = document.getElementById('lightboxNext');
   const lightboxSpinner = document.getElementById('lightboxSpinner');
+  const toTop           = document.getElementById('toTop');
 
   let artworks = [];
   let currentIndex = 0;
   let isZoomed = false;
   let lastFocused = null;
   let activeCategory = '__all__';
+  let searchQuery = '';
+
+  const CATEGORY_STORAGE = 'gallery-category';
 
   /* ================= Загрузка данных ================= */
   fetch('gallery.json')
@@ -46,7 +53,23 @@
       return r.json();
     })
     .then(data => {
-      artworks = data;
+      // 1.1 — сортировка по order, затем по году (убыв.), затем по title
+      artworks = data.slice().sort((a, b) => {
+        const oa = typeof a.order === 'number' ? a.order : 9999;
+        const ob = typeof b.order === 'number' ? b.order : 9999;
+        if (oa !== ob) return oa - ob;
+        const ya = parseInt(a.year || '0', 10);
+        const yb = parseInt(b.year || '0', 10);
+        if (ya !== yb) return yb - ya;
+        return (a.title || '').localeCompare(b.title || '', 'ru');
+      });
+
+      // 1.7 — восстановление выбранной категории
+      try {
+        const savedCat = localStorage.getItem(CATEGORY_STORAGE);
+        if (savedCat) activeCategory = savedCat;
+      } catch (e) {}
+
       renderFilters();
       renderGallery();
       handleHashOnLoad();
@@ -108,23 +131,25 @@
   function renderFilters() {
     categoryFilters.innerHTML = '';
     const cats = getCategories();
-    if (cats.length < 2) return;
+    if (cats.length < 1) return;
 
     const allChip = document.createElement('button');
-    allChip.className = 'chip active';
+    allChip.className = 'chip' + (activeCategory === '__all__' ? ' active' : '');
     allChip.dataset.cat = '__all__';
     allChip.textContent = 'Все';
     allChip.setAttribute('role', 'tab');
-    allChip.setAttribute('aria-selected', 'true');
+    allChip.setAttribute('aria-selected', activeCategory === '__all__' ? 'true' : 'false');
+    allChip.setAttribute('aria-controls', 'galleryRoot');
     categoryFilters.appendChild(allChip);
 
     cats.forEach(cat => {
       const chip = document.createElement('button');
-      chip.className = 'chip';
+      chip.className = 'chip' + (activeCategory === cat ? ' active' : '');
       chip.dataset.cat = cat;
       chip.textContent = cat;
       chip.setAttribute('role', 'tab');
-      chip.setAttribute('aria-selected', 'false');
+      chip.setAttribute('aria-selected', activeCategory === cat ? 'true' : 'false');
+      chip.setAttribute('aria-controls', 'galleryRoot');
       categoryFilters.appendChild(chip);
     });
   }
@@ -133,12 +158,23 @@
     const chip = e.target.closest('.chip');
     if (!chip) return;
     activeCategory = chip.dataset.cat;
+    try { localStorage.setItem(CATEGORY_STORAGE, activeCategory); } catch (err) {}
     [...categoryFilters.children].forEach(c => {
       const isActive = c === chip;
       c.classList.toggle('active', isActive);
       c.setAttribute('aria-selected', isActive ? 'true' : 'false');
     });
     renderGallery();
+  });
+
+  /* 1.2 — поиск */
+  let searchTimer = null;
+  searchInput.addEventListener('input', () => {
+    clearTimeout(searchTimer);
+    searchTimer = setTimeout(() => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      renderGallery();
+    }, 150);
   });
 
   /* ================= Рендер сетки ================= */
@@ -233,7 +269,11 @@
     card.dataset.index = globalIndex;
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
-    card.setAttribute('aria-label', `${art.title}${art.year ? ', ' + art.year : ''}`);
+    // 3.2 — aria-label с описанием
+    const ariaParts = [art.title || ''];
+    if (art.year) ariaParts.push(art.year);
+    if (art.description) ariaParts.push(art.description);
+    card.setAttribute('aria-label', ariaParts.join('. '));
 
     const imageContainer = document.createElement('div');
     imageContainer.className = 'card-image';
@@ -276,10 +316,24 @@
 
     const indexed = artworks.map((art, i) => ({ art, index: i }));
 
-    const filtered = activeCategory === '__all__'
-      ? indexed
-      : indexed.filter(x => (x.art.category || '').trim() === activeCategory);
+    const filtered = indexed.filter(x => {
+      const art = x.art;
+      const cat = (art.category || '').trim();
+      if (activeCategory !== '__all__' && cat !== activeCategory) return false;
+      if (searchQuery) {
+        const hay = [art.title, art.description, art.category, art.series]
+          .filter(Boolean).join(' ').toLowerCase();
+        if (!hay.includes(searchQuery)) return false;
+      }
+      return true;
+    });
 
+    if (!filtered.length) {
+      galleryRoot.innerHTML = '<p style="text-align:center;color:var(--muted);padding:2rem">Ничего не найдено.</p>';
+      return;
+    }
+
+    // Группировка по категории
     const groups = new Map();
     filtered.forEach(x => {
       const cat = (x.art.category || '').trim() || 'Без категории';
@@ -306,14 +360,40 @@
         section.appendChild(title);
       }
 
-      const grid = document.createElement('div');
-      grid.className = 'gallery-grid';
-
+      // 4.1 — подгруппы по серии
+      const seriesMap = new Map();
       items.forEach(x => {
-        grid.appendChild(createCard(x.art, x.index));
+        const s = (x.art.series || '').trim() || '__none__';
+        if (!seriesMap.has(s)) seriesMap.set(s, []);
+        seriesMap.get(s).push(x);
       });
 
-      section.appendChild(grid);
+      const hasSeries = [...seriesMap.keys()].some(k => k !== '__none__');
+
+      seriesMap.forEach((sItems, seriesName) => {
+        if (hasSeries && seriesName !== '__none__') {
+          const seriesWrap = document.createElement('div');
+          seriesWrap.className = 'gallery-series';
+
+          const st = document.createElement('h3');
+          st.className = 'gallery-series-title';
+          st.textContent = seriesName;
+          seriesWrap.appendChild(st);
+
+          const grid = document.createElement('div');
+          grid.className = 'gallery-grid';
+          sItems.forEach(x => grid.appendChild(createCard(x.art, x.index)));
+          seriesWrap.appendChild(grid);
+
+          section.appendChild(seriesWrap);
+        } else {
+          const grid = document.createElement('div');
+          grid.className = 'gallery-grid';
+          sItems.forEach(x => grid.appendChild(createCard(x.art, x.index)));
+          section.appendChild(grid);
+        }
+      });
+
       galleryRoot.appendChild(section);
     });
   }
@@ -338,6 +418,8 @@
     const art = artworks[currentIndex];
     lightboxCaption.textContent =
       (art.title || '') + (art.year ? ' · ' + art.year : '');
+    lightboxTech.textContent = art.tech || '';
+    lightboxDesc.textContent = art.description || '';
     lightboxCounter.textContent = `${currentIndex + 1} / ${artworks.length}`;
   }
 
@@ -394,6 +476,8 @@
     resetZoom();
     lightboxImage.removeAttribute('src');
     lightboxCaption.textContent = '';
+    lightboxTech.textContent = '';
+    lightboxDesc.textContent = '';
     lightboxCounter.textContent = '';
     history.replaceState(null, '', location.pathname + location.search);
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
@@ -448,7 +532,12 @@
   document.addEventListener('keydown', e => {
     if (!lightbox.classList.contains('active')) return;
 
-    if (e.key === 'Escape') { closeLightbox(); return; }
+    if (e.key === 'Escape') {
+      // 6.3 — сначала сбрасываем зум, потом закрываем
+      if (isZoomed) { resetZoom(); return; }
+      closeLightbox();
+      return;
+    }
     if (e.key === 'ArrowRight') { showNext(); return; }
     if (e.key === 'ArrowLeft') { showPrev(); return; }
     if (e.key === 'Home') { currentIndex = 0; renderLightbox(); return; }
@@ -496,6 +585,21 @@
     if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
       dx < 0 ? showNext() : showPrev();
     }
+  });
+
+  /* ================= Кнопка «Наверх» (1.8) ================= */
+  let topVisible = false;
+  function updateToTop() {
+    const shouldShow = window.scrollY > 400;
+    if (shouldShow === topVisible) return;
+    topVisible = shouldShow;
+    toTop.classList.toggle('visible', shouldShow);
+  }
+  window.addEventListener('scroll', updateToTop, { passive: true });
+  updateToTop();
+
+  toTop.addEventListener('click', () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   });
 
   /* ================= Хеш в URL ================= */
