@@ -19,11 +19,11 @@
     applyTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
   });
 
-  /* 5.7 — год в футере */
   document.getElementById('footerYear').textContent = new Date().getFullYear();
 
   /* ================= DOM ================= */
   const galleryGrid      = document.getElementById('galleryGrid');
+  const categoryFilters  = document.getElementById('categoryFilters');
   const lightbox         = document.getElementById('lightbox');
   const lightboxImage    = document.getElementById('lightboxImage');
   const lightboxCaption  = document.getElementById('lightboxCaptionText');
@@ -37,8 +37,9 @@
   let currentIndex = 0;
   let isZoomed = false;
   let lastFocused = null;
+  let activeCategory = '__all__';
 
-  /* ================= Загрузка данных (4.1) ================= */
+  /* ================= Загрузка данных ================= */
   fetch('gallery.json')
     .then(r => {
       if (!r.ok) throw new Error('gallery.json: ' + r.status);
@@ -46,6 +47,7 @@
     })
     .then(data => {
       artworks = data;
+      renderFilters();
       renderGallery();
       handleHashOnLoad();
     })
@@ -93,6 +95,52 @@
     });
   }
 
+  /* ================= Фильтры ================= */
+  function getCategories() {
+    const seen = [];
+    artworks.forEach(a => {
+      const c = (a.category || '').trim();
+      if (c && !seen.includes(c)) seen.push(c);
+    });
+    return seen;
+  }
+
+  function renderFilters() {
+    categoryFilters.innerHTML = '';
+    const cats = getCategories();
+    if (cats.length < 2) return;
+
+    const allChip = document.createElement('button');
+    allChip.className = 'chip active';
+    allChip.dataset.cat = '__all__';
+    allChip.textContent = 'Все';
+    allChip.setAttribute('role', 'tab');
+    allChip.setAttribute('aria-selected', 'true');
+    categoryFilters.appendChild(allChip);
+
+    cats.forEach(cat => {
+      const chip = document.createElement('button');
+      chip.className = 'chip';
+      chip.dataset.cat = cat;
+      chip.textContent = cat;
+      chip.setAttribute('role', 'tab');
+      chip.setAttribute('aria-selected', 'false');
+      categoryFilters.appendChild(chip);
+    });
+  }
+
+  categoryFilters.addEventListener('click', e => {
+    const chip = e.target.closest('.chip');
+    if (!chip) return;
+    activeCategory = chip.dataset.cat;
+    [...categoryFilters.children].forEach(c => {
+      const isActive = c === chip;
+      c.classList.toggle('active', isActive);
+      c.setAttribute('aria-selected', isActive ? 'true' : 'false');
+    });
+    renderGallery();
+  });
+
   /* ================= Рендер сетки ================= */
   async function buildPicture(art, isFirst) {
     const picture = document.createElement('picture');
@@ -114,9 +162,8 @@
       this.classList.remove('loading');
     };
 
-    const sizes = art.sizes || '(max-width: 650px) 90vw, 300px';
+    const sizes = art.sizes || '(max-width: 650px) 90vw, 320px';
 
-    // 1) Явно заданные srcset в данных
     if (art.webpSrcset || art.jpgSrcset) {
       if (art.webpSrcset) {
         const s = document.createElement('source');
@@ -137,7 +184,6 @@
       return picture;
     }
 
-    // 2) Стандартные превью по base — проверяем HEAD-запросами
     if (art.base) {
       const webp400 = `${art.base}-400.webp`;
       const webp800 = `${art.base}-800.webp`;
@@ -170,7 +216,6 @@
       }
     }
 
-    // 3) Превью нет — fallback: основной файл, сжатый через canvas
     img.src = art.src;
     picture.appendChild(img);
 
@@ -178,263 +223,110 @@
       const dataUrl = await compressToDataUrl(art.src, 800, 0.75);
       img.src = dataUrl;
     } catch (e) {
-      // canvas недоступен (например, file://) — остаётся оригинал
+      // canvas недоступен — остаётся оригинал
     }
 
     return picture;
   }
 
+  function groupByCategory(items) {
+    const groups = new Map();
+    items.forEach(art => {
+      const cat = (art.category || '').trim() || 'Без категории';
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push(art);
+    });
+    return groups;
+  }
+
+  function createCard(art, globalIndex) {
+    const card = document.createElement('div');
+    card.className = 'art-card';
+    card.dataset.index = globalIndex;
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+    card.setAttribute('aria-label', `${art.title}${art.year ? ', ' + art.year : ''}`);
+
+    const imageContainer = document.createElement('div');
+    imageContainer.className = 'card-image';
+    card.appendChild(imageContainer);
+
+    const caption = document.createElement('div');
+    caption.className = 'card-caption';
+
+    const titleEl = document.createElement('h3');
+    titleEl.textContent = art.title || '';
+
+    const descEl = document.createElement('p');
+    descEl.className = 'card-desc';
+    descEl.textContent = art.description || '';
+
+    const metaRow = document.createElement('p');
+    metaRow.className = 'card-meta';
+
+    const catEl = document.createElement('span');
+    catEl.className = 'card-category';
+    catEl.textContent = art.category || '';
+
+    const yearEl = document.createElement('span');
+    yearEl.className = 'card-year';
+    yearEl.textContent = art.year || '';
+
+    metaRow.append(catEl, yearEl);
+    caption.append(titleEl, descEl, metaRow);
+    card.appendChild(caption);
+
+    buildPicture(art, globalIndex === 0).then(pic => {
+      imageContainer.appendChild(pic);
+    });
+
+    return card;
+  }
+
   function renderGallery() {
-    const frag = document.createDocumentFragment();
+    galleryGrid.innerHTML = '';
 
-    artworks.forEach((art, idx) => {
-      const card = document.createElement('div');
-      card.className = 'art-card';
-      card.dataset.index = idx;
-      card.setAttribute('role', 'button');
-      card.setAttribute('tabindex', '0');
-      card.setAttribute('aria-label', `${art.title}${art.year ? ', ' + art.year : ''}`);
+    const indexed = artworks.map((art, i) => ({ art, index: i }));
 
-      const imageContainer = document.createElement('div');
-      imageContainer.className = 'card-image';
-      card.appendChild(imageContainer);
+    const filtered = activeCategory === '__all__'
+      ? indexed
+      : indexed.filter(x => (x.art.category || '').trim() === activeCategory);
 
-      const caption = document.createElement('div');
-      caption.className = 'card-caption';
+    const groups = new Map();
+    filtered.forEach(x => {
+      const cat = (x.art.category || '').trim() || 'Без категории';
+      if (!groups.has(cat)) groups.set(cat, []);
+      groups.get(cat).push(x);
+    });
 
-      const titleEl = document.createElement('h3');
-      titleEl.textContent = art.title || '';
+    const showTitles = groups.size > 1 || activeCategory === '__all__';
 
-      const metaRow = document.createElement('p');
-      metaRow.className = 'card-meta';
+    groups.forEach((items, cat) => {
+      const section = document.createElement('section');
+      section.className = 'gallery-section';
 
-      const descEl = document.createElement('span');
-      descEl.className = 'card-desc';
-      descEl.textContent = art.description || '';
+      if (showTitles) {
+        const title = document.createElement('h2');
+        title.className = 'gallery-section-title';
+        title.textContent = cat;
 
-      const yearEl = document.createElement('span');
-      yearEl.className = 'card-year';
-      yearEl.textContent = art.year || '';
+        const count = document.createElement('span');
+        count.className = 'count';
+        count.textContent = items.length + ' фото';
+        title.appendChild(count);
 
-      metaRow.append(descEl, yearEl);
-      caption.append(titleEl, metaRow);
-      card.appendChild(caption);
+        section.appendChild(title);
+      }
 
-      frag.appendChild(card);
+      const grid = document.createElement('div');
+      grid.className = 'gallery-grid';
 
-      buildPicture(art, idx === 0).then(pic => {
-        imageContainer.appendChild(pic);
+      items.forEach(x => {
+        grid.appendChild(createCard(x.art, x.index));
       });
+
+      section.appendChild(grid);
+      galleryGrid.appendChild(section);
     });
 
-    galleryGrid.appendChild(frag);
-  }
-
-  /* 4.3 — делегирование событий на сетке */
-  galleryGrid.addEventListener('click', e => {
-    const card = e.target.closest('.art-card');
-    if (!card) return;
-    openLightbox(+card.dataset.index);
-  });
-
-  galleryGrid.addEventListener('keydown', e => {
-    if (e.key !== 'Enter' && e.key !== ' ') return;
-    const card = e.target.closest('.art-card');
-    if (!card) return;
-    e.preventDefault();
-    openLightbox(+card.dataset.index);
-  });
-
-  /* ================= Лайтбокс ================= */
-  function updateCaption() {
-    const art = artworks[currentIndex];
-    lightboxCaption.textContent =
-      (art.title || '') + (art.year ? ' · ' + art.year : '');
-    lightboxCounter.textContent = `${currentIndex + 1} / ${artworks.length}`;
-  }
-
-  function setImage(src) {
-    lightboxSpinner.classList.add('visible');
-
-    const showImg = () => {
-      lightboxSpinner.classList.remove('visible');
-      lightboxImage.classList.remove('swapping');
-    };
-
-    // 1.2 — плавная смена кадра
-    lightboxImage.classList.add('swapping');
-    setTimeout(() => {
-      lightboxImage.src = src;
-      if (lightboxImage.complete) {
-        showImg();
-      } else {
-        lightboxImage.onload = showImg;
-        lightboxImage.onerror = showImg;
-      }
-    }, 160);
-  }
-
-  // 1.1 — предзагрузка соседей
-  function preloadNeighbors(i) {
-    const n = artworks.length;
-    if (n < 2) return;
-    [i - 1, i + 1].forEach(k => {
-      const idx = (k + n) % n;
-      const im = new Image();
-      im.src = artworks[idx].src;
-    });
-  }
-
-  function renderLightbox() {
-    resetZoom();
-    updateCaption();
-    setImage(artworks[currentIndex].src);
-    preloadNeighbors(currentIndex);
-    // 4.4 — обновляем хеш без прыжка
-    history.replaceState(null, '', '#photo-' + (currentIndex + 1));
-  }
-
-  function openLightbox(index) {
-    lastFocused = document.activeElement;
-    currentIndex = index;
-    lightbox.classList.add('active');
-    document.body.style.overflow = 'hidden';
-    renderLightbox();
-    // 3.1 — фокус на кнопку закрытия
-    setTimeout(() => lightboxClose.focus(), 50);
-  }
-
-  function closeLightbox() {
-    lightbox.classList.remove('active');
-    document.body.style.overflow = '';
-    resetZoom();
-    lightboxImage.removeAttribute('src');
-    lightboxCaption.textContent = '';
-    lightboxCounter.textContent = '';
-    // 4.4 — чистим хеш
-    history.replaceState(null, '', location.pathname + location.search);
-    // 3.1 — возвращаем фокус
-    if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
-  }
-
-  function showNext() {
-    currentIndex = (currentIndex + 1) % artworks.length;
-    renderLightbox();
-  }
-
-  function showPrev() {
-    currentIndex = (currentIndex - 1 + artworks.length) % artworks.length;
-    renderLightbox();
-  }
-
-  /* --- Зум (1.4) --- */
-  function resetZoom() {
-    isZoomed = false;
-    lightboxImage.classList.remove('zoomed');
-    lightboxImage.style.transformOrigin = 'center center';
-  }
-
-  lightboxImage.addEventListener('click', e => {
-    if (!lightbox.classList.contains('active')) return;
-    e.stopPropagation();
-    if (isZoomed) {
-      resetZoom();
-    } else {
-      const rect = lightboxImage.getBoundingClientRect();
-      const x = ((e.clientX - rect.left) / rect.width) * 100;
-      const y = ((e.clientY - rect.top) / rect.height) * 100;
-      lightboxImage.style.transformOrigin = `${x}% ${y}%`;
-      lightboxImage.classList.add('zoomed');
-      isZoomed = true;
-    }
-  });
-
-  /* --- Слушатели --- */
-  lightboxClose.addEventListener('click', closeLightbox);
-  lightboxClose.addEventListener('keydown', e => {
-    if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); closeLightbox(); }
-  });
-
-  lightboxNext.addEventListener('click', e => { e.stopPropagation(); showNext(); });
-  lightboxPrev.addEventListener('click', e => { e.stopPropagation(); showPrev(); });
-
-  lightbox.addEventListener('click', e => {
-    if (e.target === lightbox) closeLightbox();
-  });
-
-  /* --- Клавиатура + фокус-ловушка (3.1) --- */
-  document.addEventListener('keydown', e => {
-    if (!lightbox.classList.contains('active')) return;
-
-    if (e.key === 'Escape') { closeLightbox(); return; }
-    if (e.key === 'ArrowRight') { showNext(); return; }
-    if (e.key === 'ArrowLeft') { showPrev(); return; }
-    if (e.key === 'Home') { currentIndex = 0; renderLightbox(); return; }
-    if (e.key === 'End') { currentIndex = artworks.length - 1; renderLightbox(); return; }
-
-    if (e.key === 'Tab') {
-      const focusables = [
-        lightboxClose,
-        lightboxPrev,
-        lightboxNext,
-        lightboxImage
-      ].filter(el => el && el.offsetParent !== null);
-
-      if (!focusables.length) return;
-      const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault(); last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault(); first.focus();
-      }
-    }
-  });
-
-  /* --- Свайп --- */
-  let touchStartX = 0, touchStartY = 0, touchMoved = false;
-
-  lightbox.addEventListener('touchstart', e => {
-    const t = e.changedTouches[0];
-    touchStartX = t.clientX;
-    touchStartY = t.clientY;
-    touchMoved = false;
-  }, { passive: true });
-
-  lightbox.addEventListener('touchmove', () => {
-    if (lightbox.classList.contains('active')) touchMoved = true;
-  }, { passive: true });
-
-  lightbox.addEventListener('touchend', e => {
-    if (!touchMoved || isZoomed) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchStartX;
-    const dy = t.clientY - touchStartY;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
-      dx < 0 ? showNext() : showPrev();
-    }
-  });
-
-  /* ================= 4.4 — хеш в URL ================= */
-  function parseHash() {
-    const m = /^#photo-(\d+)$/.exec(location.hash);
-    if (!m) return -1;
-    const n = parseInt(m[1], 10);
-    if (n >= 1 && n <= artworks.length) return n - 1;
-    return -1;
-  }
-
-  function handleHashOnLoad() {
-    const idx = parseHash();
-    if (idx >= 0) openLightbox(idx);
-  }
-
-  window.addEventListener('hashchange', () => {
-    const idx = parseHash();
-    if (idx >= 0 && lightbox.classList.contains('active')) {
-      currentIndex = idx;
-      renderLightbox();
-    }
-  });
-})();
+   
