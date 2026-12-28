@@ -7,6 +7,6 @@
   { "src": "imgs/photo6.jpg", "base": "imgs/photo6", "title": "Зимний двор", "year": "2026", "description": "", "category": "Город", "series": "Днем", "tech": "Samsung Galaxy S24", "order": 6 },
   { "src": "imgs/photo7.jpg", "base": "imgs/photo7", "title": "Птица над городом", "year": "2026", "description": "", "category": "Город", "series": "Небо", "tech": "Samsung Galaxy S24", "order": 7 },
   { "src": "imgs/photo8.jpg", "base": "imgs/photo8", "title": "Посмотри на меня", "year": "2026", "description": "", "category": "Город", "series": "Двое", "tech": "Samsung Galaxy S24", "order": 8 },
-  { "src": "imgs/photo9.jpg", "base": "imgs/photo9", "title": "Свет", "year": "2026", "description": "", "category": "Ночь", "series": "Один", "tech": "Samsung Galaxy S24", "order": 9 }
+  { "src": "imgs/photo9.jpg", "base": "imgs/photo9", "title": "Свет", "year": "2026", "description": "", "category": "Ночь", "series": "Один", "tech": "Samsung Galaxy S24", "order": 9 },
   { "src": "imgs/photo10.jpg", "base": "imgs/photo10", "title": "Прощание", "year": "2026", "description": "", "category": "Город", "series": "Двое", "tech": "Samsung Galaxy S24", "order": 10 }
 ]
