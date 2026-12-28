@@ -22,16 +22,16 @@
   document.getElementById('footerYear').textContent = new Date().getFullYear();
 
   /* ================= DOM ================= */
-  const galleryGrid      = document.getElementById('galleryGrid');
-  const categoryFilters  = document.getElementById('categoryFilters');
-  const lightbox         = document.getElementById('lightbox');
-  const lightboxImage    = document.getElementById('lightboxImage');
-  const lightboxCaption  = document.getElementById('lightboxCaptionText');
-  const lightboxCounter  = document.getElementById('lightboxCounter');
-  const lightboxClose    = document.getElementById('lightboxClose');
-  const lightboxPrev     = document.getElementById('lightboxPrev');
-  const lightboxNext     = document.getElementById('lightboxNext');
-  const lightboxSpinner  = document.getElementById('lightboxSpinner');
+  const galleryRoot     = document.getElementById('galleryRoot');
+  const categoryFilters = document.getElementById('categoryFilters');
+  const lightbox        = document.getElementById('lightbox');
+  const lightboxImage   = document.getElementById('lightboxImage');
+  const lightboxCaption = document.getElementById('lightboxCaptionText');
+  const lightboxCounter = document.getElementById('lightboxCounter');
+  const lightboxClose   = document.getElementById('lightboxClose');
+  const lightboxPrev    = document.getElementById('lightboxPrev');
+  const lightboxNext    = document.getElementById('lightboxNext');
+  const lightboxSpinner = document.getElementById('lightboxSpinner');
 
   let artworks = [];
   let currentIndex = 0;
@@ -53,7 +53,7 @@
     })
     .catch(err => {
       console.error(err);
-      galleryGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted)">Не удалось загрузить галерею.</p>';
+      galleryRoot.innerHTML = '<p style="text-align:center;color:var(--muted);padding:2rem">Не удалось загрузить галерею.</p>';
     });
 
   /* ================= Утилиты ================= */
@@ -162,9 +162,8 @@
       this.classList.remove('loading');
     };
 
-    const sizes = art.sizes || '(max-width: 650px) 90vw, 320px';
+    const sizes = art.sizes || '(max-width: 650px) 90vw, 300px';
 
-    // 1) Явно заданные srcset
     if (art.webpSrcset || art.jpgSrcset) {
       if (art.webpSrcset) {
         const s = document.createElement('source');
@@ -185,7 +184,6 @@
       return picture;
     }
 
-    // 2) Стандартные превью по base
     if (art.base) {
       const webp400 = `${art.base}-400.webp`;
       const webp800 = `${art.base}-800.webp`;
@@ -218,7 +216,6 @@
       }
     }
 
-    // 3) Превью нет — fallback на основной файл со сжатием
     img.src = art.src;
     picture.appendChild(img);
 
@@ -277,7 +274,7 @@
   }
 
   function renderGallery() {
-    galleryGrid.innerHTML = '';
+    galleryRoot.innerHTML = '';
 
     const indexed = artworks.map((art, i) => ({ art, index: i }));
 
@@ -319,18 +316,18 @@
       });
 
       section.appendChild(grid);
-      galleryGrid.appendChild(section);
+      galleryRoot.appendChild(section);
     });
   }
 
   /* ================= Делегирование событий ================= */
-  galleryGrid.addEventListener('click', e => {
+  galleryRoot.addEventListener('click', e => {
     const card = e.target.closest('.art-card');
     if (!card) return;
     openLightbox(+card.dataset.index);
   });
 
-  galleryGrid.addEventListener('keydown', e => {
+  galleryRoot.addEventListener('keydown', e => {
     if (e.key !== 'Enter' && e.key !== ' ') return;
     const card = e.target.closest('.art-card');
     if (!card) return;
