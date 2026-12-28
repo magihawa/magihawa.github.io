@@ -1,7 +1,7 @@
 [
-  { "src": "imgs/photo1.jpg", "base": "imgs/photo1", "title": "Город", "year": "2026", "description": "Рассвет над городом" },
-  { "src": "imgs/photo2.jpg", "base": "imgs/photo2", "title": "Ветви", "year": "2026", "description": "Паутина ветвей" },
-  { "src": "imgs/photo3.jpg", "base": "imgs/photo3", "title": "Качели", "year": "2026", "description": "Осень" },
+  { "src": "imgs/photo1.jpg", "base": "imgs/photo1", "title": "Иной горизонт", "year": "2026", "description": "Рассвет над городом" },
+  { "src": "imgs/photo2.jpg", "base": "imgs/photo2", "title": "Руки", "year": "2026", "description": "Паутина ветвей" },
+  { "src": "imgs/photo3.jpg", "base": "imgs/photo3", "title": "Детство", "year": "2026", "description": "Осень" },
   { "src": "imgs/photo4.jpg", "base": "imgs/photo4", "title": "Лесной натюрморт", "year": "2026", "description": "Среди зелени и опавших листьев" },
   { "src": "imgs/photo5.jpg", "base": "imgs/photo5", "title": "Шпиль", "year": "2026", "description": "Здание с антенной и проводами" },
   { "src": "imgs/photo6.jpg", "base": "imgs/photo6", "title": "Зимний двор", "year": "2026", "description": "Снег, арка и заснеженная машина" },
