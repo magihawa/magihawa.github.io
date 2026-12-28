@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Bauer · Фотогалерея</title>
+  <title>M.Bauer · Фотогалерея</title>
 
-  <!-- 5.6 Favicon (SVG-диафрагма, data-URI) -->
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='29' fill='%2314171c' stroke='%23b08b5e' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='18' fill='none' stroke='%23b08b5e' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='7' fill='%23b08b5e'/%3E%3C/svg%3E">
 
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
@@ -24,8 +23,7 @@
           <path d="M32 11 V21 M53 32 L43 32 M43 43 L32 43 M21 43 L10 32 M21 28 L32 21"
                 stroke="currentColor" stroke-width="1.5" opacity=".7"/>
           <circle cx="32" cy="32" r="3.5" fill="currentColor"/>
-        </svg>
-        Maksim Bauer
+        </svg>M.Bauer
       </h1>
       <button class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Тёмная / светлая тема">
         <i class="fas fa-moon"></i>
@@ -35,6 +33,7 @@
   </header>
 
   <main>
+    <div class="category-filters" id="categoryFilters" role="tablist" aria-label="Фильтр по тематике"></div>
     <div class="gallery-grid" id="galleryGrid" aria-live="polite"></div>
   </main>
 
@@ -60,7 +59,7 @@
       <circle cx="32" cy="32" r="18" stroke="currentColor" stroke-width="3"/>
       <circle cx="32" cy="32" r="7" fill="currentColor"/>
     </svg>
-    Maksim Bauer · <span id="footerYear"></span>
+    M.Bauer · <span id="footerYear"></span>
   </footer>
 
   <script src="app.js" defer></script>
