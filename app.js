@@ -382,4 +382,59 @@
 
       if (!focusables.length) return;
       const first = focusables[0];
-      const last = focus
+      const last = focusables[focusables.length - 1];
+
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault(); last.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault(); first.focus();
+      }
+    }
+  });
+
+  /* --- Свайп --- */
+  let touchStartX = 0, touchStartY = 0, touchMoved = false;
+
+  lightbox.addEventListener('touchstart', e => {
+    const t = e.changedTouches[0];
+    touchStartX = t.clientX;
+    touchStartY = t.clientY;
+    touchMoved = false;
+  }, { passive: true });
+
+  lightbox.addEventListener('touchmove', () => {
+    if (lightbox.classList.contains('active')) touchMoved = true;
+  }, { passive: true });
+
+  lightbox.addEventListener('touchend', e => {
+    if (!touchMoved || isZoomed) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - touchStartX;
+    const dy = t.clientY - touchStartY;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
+      dx < 0 ? showNext() : showPrev();
+    }
+  });
+
+  /* ================= 4.4 — хеш в URL ================= */
+  function parseHash() {
+    const m = /^#photo-(\d+)$/.exec(location.hash);
+    if (!m) return -1;
+    const n = parseInt(m[1], 10);
+    if (n >= 1 && n <= artworks.length) return n - 1;
+    return -1;
+  }
+
+  function handleHashOnLoad() {
+    const idx = parseHash();
+    if (idx >= 0) openLightbox(idx);
+  }
+
+  window.addEventListener('hashchange', () => {
+    const idx = parseHash();
+    if (idx >= 0 && lightbox.classList.contains('active')) {
+      currentIndex = idx;
+      renderLightbox();
+    }
+  });
+})();
