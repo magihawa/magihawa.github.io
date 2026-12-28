@@ -12,6 +12,10 @@
   --footer-text: #8d9aa8;
   --footer-border: #e3ddd5;
   --subhead-border: #dcd3c9;
+  --chip-bg: #ffffff;
+  --chip-border: #e0d9d0;
+  --mat: #ffffff;
+  --mat-line: rgba(0,0,0,.08);
   --shadow-sm: 0 12px 28px rgba(0,0,0,.06), 0 4px 12px rgba(0,0,0,.03);
   --shadow-lg: 0 22px 36px rgba(0,0,0,.1), 0 8px 16px rgba(0,0,0,.05);
 }
@@ -29,6 +33,10 @@ html[data-theme="dark"] {
   --footer-text: #8d9aa8;
   --footer-border: #2a3038;
   --subhead-border: #2f3640;
+  --chip-bg: #1c2027;
+  --chip-border: #2a3038;
+  --mat: #f4f1ec;
+  --mat-line: rgba(0,0,0,.35);
   --shadow-sm: 0 12px 28px rgba(0,0,0,.45), 0 4px 12px rgba(0,0,0,.3);
   --shadow-lg: 0 22px 36px rgba(0,0,0,.6), 0 8px 16px rgba(0,0,0,.4);
 }
@@ -50,7 +58,7 @@ body {
 /* ===== Шапка ===== */
 .gallery-header {
   text-align: center;
-  margin-bottom: 2.5rem;
+  margin-bottom: 2rem;
 }
 
 .header-row {
@@ -71,8 +79,8 @@ body {
   margin-bottom: 0.25rem;
   display: inline-flex;
   align-items: center;
-  gap: 12px;
-  padding-right: 56px; /* резерв под кнопку темы */
+  gap: 0;              /* убран лишний пробел между логотипом и текстом */
+  padding-right: 56px;
 }
 
 .gallery-header h1 .logo {
@@ -80,6 +88,7 @@ body {
   height: 44px;
   color: var(--accent);
   flex: none;
+  margin-right: 10px;  /* аккуратный отступ вместо gap */
   transition: transform .4s ease;
 }
 
@@ -120,19 +129,99 @@ body {
 html[data-theme="dark"] .theme-toggle .fa-sun { display: inline; }
 html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
 
+/* ===== Фильтры по тематике ===== */
+.category-filters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: .6rem;
+  max-width: 1400px;
+  margin: 0 auto 2.5rem auto;
+  padding: 0 .5rem;
+}
+
+.chip {
+  padding: .45rem 1.1rem;
+  border-radius: 999px;
+  border: 1px solid var(--chip-border);
+  background: var(--chip-bg);
+  color: var(--muted);
+  font-size: .9rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color .2s, color .2s, border-color .2s, transform .15s;
+  white-space: nowrap;
+  user-select: none;
+}
+
+.chip:hover {
+  transform: translateY(-1px);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.chip:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.chip.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #14171c;
+}
+
+/* ===== Секции по категориям ===== */
+.gallery-section {
+  max-width: 1400px;
+  margin: 0 auto 3.5rem auto;
+}
+
+.gallery-section:last-child { margin-bottom: 1rem; }
+
+.gallery-section-title {
+  font-size: 1.6rem;
+  font-weight: 300;
+  letter-spacing: 1.5px;
+  color: var(--heading);
+  text-transform: uppercase;
+  margin: 0 auto 1.5rem auto;
+  padding-bottom: .6rem;
+  border-bottom: 1px solid var(--subhead-border);
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+}
+
+.gallery-section-title::before {
+  content: '';
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  flex: none;
+}
+
+.gallery-section-title .count {
+  font-size: .85rem;
+  letter-spacing: 0;
+  color: var(--muted);
+  text-transform: none;
+  font-weight: 400;
+  margin-left: auto;
+}
+
 /* ===== Сетка ===== */
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 2rem;
-  max-width: 1400px;
-  margin: 0 auto 3rem auto;
+  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+  gap: 2.2rem;
   padding: 0.5rem;
 }
 
 .art-card {
   background: var(--card-bg);
-  border-radius: 12px;
+  border-radius: 4px;
   overflow: hidden;
   box-shadow: var(--shadow-sm);
   transition: transform .25s ease, box-shadow .3s ease, background-color .3s ease;
@@ -147,61 +236,78 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   box-shadow: var(--shadow-lg);
 }
 
+/* Фото на белом мате, как на выставке */
 .card-image {
   aspect-ratio: 4 / 3;
-  background-color: var(--image-bg);
+  background-color: var(--mat);
   overflow: hidden;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
+  padding: 18px;                 /* белый мат вокруг фото */
+  border-bottom: 1px solid var(--mat-line);
+}
+
+.card-image::after {
+  content: '';
+  position: absolute;
+  inset: 14px;
+  border: 1px solid var(--mat-line);
+  pointer-events: none;
 }
 
 .card-image img {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;           /* фото помещается целиком, без обрезки */
   display: block;
   transition: transform .4s ease, opacity .25s ease;
+  background: var(--mat);
 }
 
 .card-image img.loading { opacity: 0; }
 
-.art-card:hover .card-image img { transform: scale(1.03); }
+.art-card:hover .card-image img { transform: scale(1.02); }
 
 .card-caption {
   padding: 1rem 1.2rem 1.2rem 1.2rem;
   background: var(--card-bg);
   border-top: 1px solid var(--card-top);
   transition: background-color .3s ease;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
 }
 
 .card-caption h3 {
-  font-size: 1.25rem;
+  font-size: 1.3rem;
   font-weight: 500;
   color: var(--heading);
-  margin-bottom: 0.3rem;
+  margin-bottom: 0.35rem;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-.card-meta {
-  font-size: 0.9rem;
-  color: var(--muted);
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-top: 0.4rem;
 }
 
 .card-desc {
-  font-size: 0.85rem;
+  font-size: 0.9rem;
   color: var(--muted);
-  max-width: 60%;
-  white-space: nowrap;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
   overflow: hidden;
-  text-overflow: ellipsis;
+  min-height: 2.6em;
+  margin-bottom: 0.5rem;
+}
+
+.card-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: auto;
+  gap: .5rem;
 }
 
 .card-year {
@@ -211,6 +317,18 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   font-size: 0.8rem;
   font-weight: 500;
   color: var(--muted);
+  flex: none;
+}
+
+.card-category {
+  font-size: 0.75rem;
+  color: var(--accent);
+  font-weight: 500;
+  letter-spacing: .5px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 /* ===== Лайтбокс ===== */
@@ -235,7 +353,7 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   max-height: 90vh;
   position: relative;
   background: #1e1e1e;
-  border-radius: 16px;
+  border-radius: 8px;
   overflow: hidden;
   box-shadow: 0 30px 50px rgba(0,0,0,.7);
   border: 2px solid rgba(255,255,255,.15);
@@ -253,16 +371,18 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   min-width: 280px;
   min-height: 200px;
   background: #111;
+  padding: 16px;
 }
 
 .lightbox-content img {
   display: block;
   max-width: 90vw;
-  max-height: 76vh;
+  max-height: 74vh;
   width: auto;
   height: auto;
   object-fit: contain;
-  background: #111;
+  background: #f4f1ec;
+  box-shadow: 0 0 0 6px #f4f1ec, 0 0 0 7px rgba(0,0,0,.35);
   transition: opacity .18s ease, transform .25s ease;
   cursor: zoom-in;
 }
@@ -386,8 +506,6 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
   margin: 0 4px;
 }
 
-.gallery-footer i { color: var(--accent); margin: 0 4px; }
-
 /* ===== Reduced motion ===== */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
@@ -403,13 +521,20 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
 
   .gallery-header h1 {
     font-size: 1.6rem;
-    gap: 8px;
     padding-right: 46px;
   }
-  .gallery-header h1 .logo { width: 30px; height: 30px; }
+  .gallery-header h1 .logo { width: 30px; height: 30px; margin-right: 8px; }
   .theme-toggle { width: 38px; height: 38px; font-size: .95rem; right: 0; }
 
-  .gallery-grid { gap: 1.3rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+  .category-filters { gap: .45rem; margin-bottom: 1.8rem; }
+  .chip { padding: .35rem .85rem; font-size: .82rem; }
+
+  .gallery-section-title { font-size: 1.25rem; margin-bottom: 1.1rem; }
+
+  .gallery-grid { gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .card-image { padding: 12px; }
+  .card-image::after { inset: 9px; }
+
   .lightbox-close { top: 10px; right: 15px; font-size: 2.2rem; }
   .lightbox-nav { width: 44px; height: 44px; font-size: 1.1rem; }
   .lightbox-nav.prev { left: 8px; }
