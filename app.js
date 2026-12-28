@@ -54,41 +54,132 @@
       galleryGrid.innerHTML = '<p style="grid-column:1/-1;text-align:center;color:var(--muted)">Не удалось загрузить галерею.</p>';
     });
 
-  /* ================= Рендер сетки (2.1, 2.2, 4.3) ================= */
+  /* ================= Утилиты ================= */
   const FALLBACK_IMG =
     "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='400' height='300' viewBox='0 0 400 300'%3E%3Crect width='400' height='300' fill='%23232830'/%3E%3Ctext x='50%25' y='50%25' font-family='Arial' font-size='18' fill='%238d9aa8' text-anchor='middle' dy='.3em'%3EНет фото%3C/text%3E%3C/svg%3E";
 
-  function buildPicture(art, isFirst) {
+  const previewCache = new Map();
+
+  function checkUrl(url) {
+    if (previewCache.has(url)) return previewCache.get(url);
+    const p = fetch(url, { method: 'HEAD' })
+      .then(r => r.ok)
+      .catch(() => false);
+    previewCache.set(url, p);
+    return p;
+  }
+
+  function compressToDataUrl(src, maxWidth = 800, quality = 0.75) {
+    return new Promise((resolve, reject) => {
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        try {
+          const scale = Math.min(1, maxWidth / img.naturalWidth);
+          const w = Math.round(img.naturalWidth * scale);
+          const h = Math.round(img.naturalHeight * scale);
+          const canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        } catch (e) {
+          reject(e);
+        }
+      };
+      img.onerror = reject;
+      img.src = src;
+    });
+  }
+
+  /* ================= Рендер сетки ================= */
+  async function buildPicture(art, isFirst) {
     const picture = document.createElement('picture');
 
-    // WebP-источники (2.2)
-    if (art.base) {
-      const webpSrcset =
-        `${art.base}-400.webp 400w, ${art.base}-800.webp 800w, ${art.base}.webp 1600w`;
-      const webp = document.createElement('source');
-      webp.type = 'image/webp';
-      webp.srcset = webpSrcset;
-      webp.sizes = '(max-width: 650px) 90vw, 300px';
-      picture.appendChild(webp);
-
-      // JPEG fallback (2.1)
-      const jpg = document.createElement('source');
-      jpg.type = 'image/jpeg';
-      jpg.srcset = `${art.base}-400.jpg 400w, ${art.base}-800.jpg 800w, ${art.src} 1600w`;
-      jpg.sizes = '(max-width: 650px) 90vw, 300px';
-      picture.appendChild(jpg);
-    }
-
     const img = document.createElement('img');
-    img.src = art.src;
     img.alt = art.title || '';
     img.loading = isFirst ? 'eager' : 'lazy';
     img.decoding = 'async';
     img.width = 400;
     img.height = 300;
+    img.classList.add('loading');
     if (isFirst) img.fetchPriority = 'high';
-    img.onerror = function () { this.onerror = null; this.src = FALLBACK_IMG; };
+    img.onerror = function () {
+      this.onerror = null;
+      this.src = FALLBACK_IMG;
+      this.classList.remove('loading');
+    };
+    img.onload = function () {
+      this.classList.remove('loading');
+    };
+
+    const sizes = art.sizes || '(max-width: 650px) 90vw, 300px';
+
+    // 1) Явно заданные srcset в данных
+    if (art.webpSrcset || art.jpgSrcset) {
+      if (art.webpSrcset) {
+        const s = document.createElement('source');
+        s.type = 'image/webp';
+        s.srcset = art.webpSrcset;
+        s.sizes = sizes;
+        picture.appendChild(s);
+      }
+      if (art.jpgSrcset) {
+        const s = document.createElement('source');
+        s.type = 'image/jpeg';
+        s.srcset = art.jpgSrcset;
+        s.sizes = sizes;
+        picture.appendChild(s);
+      }
+      img.src = art.src;
+      picture.appendChild(img);
+      return picture;
+    }
+
+    // 2) Стандартные превью по base — проверяем HEAD-запросами
+    if (art.base) {
+      const webp400 = `${art.base}-400.webp`;
+      const webp800 = `${art.base}-800.webp`;
+      const jpg400  = `${art.base}-400.jpg`;
+      const jpg800  = `${art.base}-800.jpg`;
+
+      const [hasW400, hasJ400] = await Promise.all([
+        checkUrl(webp400),
+        checkUrl(jpg400)
+      ]);
+
+      if (hasW400 || hasJ400) {
+        if (hasW400) {
+          const s = document.createElement('source');
+          s.type = 'image/webp';
+          s.srcset = `${webp400} 400w, ${webp800} 800w`;
+          s.sizes = sizes;
+          picture.appendChild(s);
+        }
+        if (hasJ400) {
+          const s = document.createElement('source');
+          s.type = 'image/jpeg';
+          s.srcset = `${jpg400} 400w, ${jpg800} 800w`;
+          s.sizes = sizes;
+          picture.appendChild(s);
+        }
+        img.src = art.src;
+        picture.appendChild(img);
+        return picture;
+      }
+    }
+
+    // 3) Превью нет — fallback: основной файл, сжатый через canvas
+    img.src = art.src;
     picture.appendChild(img);
+
+    try {
+      const dataUrl = await compressToDataUrl(art.src, 800, 0.75);
+      img.src = dataUrl;
+    } catch (e) {
+      // canvas недоступен (например, file://) — остаётся оригинал
+    }
 
     return picture;
   }
@@ -106,7 +197,6 @@
 
       const imageContainer = document.createElement('div');
       imageContainer.className = 'card-image';
-      imageContainer.appendChild(buildPicture(art, idx === 0));
       card.appendChild(imageContainer);
 
       const caption = document.createElement('div');
@@ -119,7 +209,7 @@
       metaRow.className = 'card-meta';
 
       const descEl = document.createElement('span');
-      descEl.className = 'card-desc';           // 4.6
+      descEl.className = 'card-desc';
       descEl.textContent = art.description || '';
 
       const yearEl = document.createElement('span');
@@ -131,6 +221,10 @@
       card.appendChild(caption);
 
       frag.appendChild(card);
+
+      buildPicture(art, idx === 0).then(pic => {
+        imageContainer.appendChild(pic);
+      });
     });
 
     galleryGrid.appendChild(frag);
@@ -152,14 +246,11 @@
   });
 
   /* ================= Лайтбокс ================= */
-
-  function pad(n) { return String(n + 1); }
-
   function updateCaption() {
     const art = artworks[currentIndex];
     lightboxCaption.textContent =
       (art.title || '') + (art.year ? ' · ' + art.year : '');
-    lightboxCounter.textContent = `${pad(currentIndex)} / ${artworks.length}`;
+    lightboxCounter.textContent = `${currentIndex + 1} / ${artworks.length}`;
   }
 
   function setImage(src) {
@@ -291,59 +382,4 @@
 
       if (!focusables.length) return;
       const first = focusables[0];
-      const last = focusables[focusables.length - 1];
-
-      if (e.shiftKey && document.activeElement === first) {
-        e.preventDefault(); last.focus();
-      } else if (!e.shiftKey && document.activeElement === last) {
-        e.preventDefault(); first.focus();
-      }
-    }
-  });
-
-  /* --- Свайп --- */
-  let touchStartX = 0, touchStartY = 0, touchMoved = false;
-
-  lightbox.addEventListener('touchstart', e => {
-    const t = e.changedTouches[0];
-    touchStartX = t.clientX;
-    touchStartY = t.clientY;
-    touchMoved = false;
-  }, { passive: true });
-
-  lightbox.addEventListener('touchmove', () => {
-    if (lightbox.classList.contains('active')) touchMoved = true;
-  }, { passive: true });
-
-  lightbox.addEventListener('touchend', e => {
-    if (!touchMoved || isZoomed) return;
-    const t = e.changedTouches[0];
-    const dx = t.clientX - touchStartX;
-    const dy = t.clientY - touchStartY;
-    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) {
-      dx < 0 ? showNext() : showPrev();
-    }
-  });
-
-  /* ================= 4.4 — хеш в URL ================= */
-  function parseHash() {
-    const m = /^#photo-(\d+)$/.exec(location.hash);
-    if (!m) return -1;
-    const n = parseInt(m[1], 10);
-    if (n >= 1 && n <= artworks.length) return n - 1;
-    return -1;
-  }
-
-  function handleHashOnLoad() {
-    const idx = parseHash();
-    if (idx >= 0) openLightbox(idx);
-  }
-
-  window.addEventListener('hashchange', () => {
-    const idx = parseHash();
-    if (idx >= 0 && lightbox.classList.contains('active')) {
-      currentIndex = idx;
-      renderLightbox();
-    }
-  });
-})();
+      const last = focus
