@@ -1,318 +1,359 @@
 <!DOCTYPE html>
-<html lang="en ru">
-  <head>
-    <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" href="style.css" />
-    <link
-      rel="apple-touch-icon"
-      sizes="180x180"
-      href="imgs/favicons/apple-touch-icon.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="32x32"
-      href="imgs/favicons/favicon-32x32.png"
-    />
-    <link
-      rel="icon"
-      type="image/png"
-      sizes="16x16"
-      href="imgs/favicons/favicon-16x16.png"
-    />
-    <link rel="manifest" href="imgs/favicons/site.webmanifest" />
-    <title>М. БАУЭР</title>
-    <link
-      href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-      rel="stylesheet"
-      integrity="sha384-T3c6CoIi6uLrA9TneNEoa7RxnatzjcDSCmG1MXxSR1GAsXEV/Dwwykc2MPK8M2HN"
-      crossorigin="anonymous"
-    />
-  </head>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Maksim Bauer · Фотогалерея</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
 
-  <body class="body">
-    <nav
-      class="navbar navbar-expand-lg navbar-light p-0 fixed-top"
-      style="background-color: #fdeff1"
-    >
-      <div class="container-fluid">
-        <a class="navbar-brand" href="/"
-          ><img src="imgs/favicons/favicon.ico" alt="SKY" width="30"
-        /></a>
-        <button
-          class="navbar-toggler"
-          type="button"
-          data-bs-toggle="collapse"
-          data-bs-target="#navbarSupportedContent"
-          aria-controls="navbarSupportedContent"
-          aria-expanded="false"
-          aria-label="Toggle navigation"
-        >
-          <span class="navbar-toggler-icon"></span>
-        </button>
-        <div class="collapse navbar-collapse" id="navbarSupportedContent">
-          <ul class="navbar-nav me-auto mb-2 mb-lg-0 justify-content-center">
-            <li class="nav-item">
-              <a class="nav-link active" aria-current="page" href="/"
-                >Домашняя страница</a
-              >
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="certificates.html">Сертификаты</a>
-            </li>
-            <li class="nav-item">
-              <a class="nav-link" href="practical.html">Полезные материалы</a>
-            </li>
-          </ul>
-          <ul class="contacts text-center">
-            <li>
-              <a
-                href="https://www.vk.com/zugzwang"
-                target="_blank"
-                alt="vkontakte"
-                ><img src="imgs/social/vk.png"
-              /></a>
-            </li>
-            <li>
-              <a href="http://t.me/magihawa" target="_blank" alt="telegram"
-                ><img src="imgs/social/telegram.png"
-              /></a>
-            </li>
-            <li>
-              <a href="mailto:magihawa@gmail.com" alt="gmail"
-                ><img src="imgs/social/gmail.png"
-              /></a>
-            </li>
-            <li>
-              <a href="https://github.com/magihawa" target="_blank" alt="github"
-                ><img src="imgs/social/github.png"
-              /></a>
-            </li>
-          </ul>
-        </div>
-      </div>
-    </nav>
+    body {
+      background-color: #f8f5f0;
+      font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+      color: #2c3e50;
+      line-height: 1.6;
+      padding: 2rem 1.5rem;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
 
-    <div class="container text-center">
-      <h2 id="name" class="name">Максим Бауэр</h2>
-      <div class="row row-cols-1 row-cols-md-2 row-cols-lg-2">
-        <div class="grid1 col-md-8 col-md-12">
-          <div class="ava_description">
-            <img
-              class="photo"
-              id="ava"
-              src="imgs/ava_me.jpg"
-              alt="Handsome."
-              onclick="MaskOn();"
-            />
-          </div>
-        </div>
-        <div class="description">
-          <p>ГОРОД: Южный Парк.</p>
-          <p>Тестировщик.</p>
-          <p>ЯЗЫКИ: Русский, Английский (C2).</p>
-          <p>
-            СТЭК НАВЫКОВ: Разработка и выполнение тест-кейсов, создание
-            чек-листов, Google Docs, MySQL, Postman, JIRA, Trello, GitHub,
-            ChatGPT.
-          </p>
-        </div>
-      </div>
-      <h2 class="name">КТО Я?</h2>
-      <div class="maintext lead">
-        <strong><p>Меня зовут Максим Бауэр, 25 лет, холост.</p></strong>
-        <p class="lead abzac">
-          Мой дом находится в северо-западной части Курска, в районе поместий. Я
-          не работаю в офисе сети магазинов Kame Yu, а домой возвращаюсь, самое
-          позднее, в 12 вечера. Не курю, выпиваю изредка. Стараюсь ложиться
-          спать пораньше и убеждаюсь, что не всегда получаю ровно восемь часов
-          сна. Перед сном я пью тёплое молоко, а также минут двадцать уделяю
-          разминке, поэтому до утра сплю без особых проблем. Утром я просыпаюсь,
-          не чувствуя ни усталости, ни стресса, словно младенец. На медосмотре
-          мне сказали, что никаких проблем нет. Я пытаюсь донести, что я обычный
-          человек, который хочет жить спокойной жизнью. Я не забиваю себе голову
-          проблемами вроде побед или поражений, и не обзавожусь врагами, из-за
-          которых не мог бы уснуть. Я знаю наверняка: в таком способе
-          взаимодействия с обществом и кроется счастье. Хотя, если бы мне
-          пришлось сражаться, я бы никому не проиграл.
-        </p>
-      </div>
+    .gallery-header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
 
-      <!-- <div
-        id="carouselExampleIndicators"
-        class="carousel slide carousel-fade"
-        data-bs-ride="carousel"
-      >
-        <div class="carousel-indicators">
-          <button
-            type="button"
-            data-bs-target="#carouselExampleIndicators"
-            data-bs-slide-to="0"
-            class="active"
-            aria-current="true"
-            aria-label="Slide 1"
-          ></button>
-          <button
-            type="button"
-            data-bs-target="#carouselExampleIndicators"
-            data-bs-slide-to="1"
-            aria-label="Slide 2"
-          ></button>
-          <button
-            type="button"
-            data-bs-target="#carouselExampleIndicators"
-            data-bs-slide-to="2"
-            aria-label="Slide 3"
-          ></button>
-        </div>
-        <div class="carousel-inner">
-          <div class="carousel-item active" data-bs-interval="5000">
-            <a href="https://stepik.org/cert/2358055" target="_blank"
-              ><img
-                src="imgs/STCERT_RUSAU2358055.png"
-                class="d-block w-100"
-                alt="Stepik Certificate 2358055 - Тестирование ПО с нуля. Теория + Практика"
-            /></a>
-          </div>
-          <div class="carousel-item" data-bs-interval="5000">
-            <a href="https://stepik.org/cert/2379953" target="_blank"
-              ><img
-                src="imgs/STCERT_SELENIUM2379953.png"
-                class="d-block w-100"
-                alt="Stepik Certificate 2379953 - Автоматизация тестирования с помощью Selenium и Python"
-            /></a>
-          </div>
-          <div class="carousel-item" data-bs-interval="5000">
-            <a href="https://www.efset.org/cert/idjt4X" target="_blank"
-              ><img
-                src="imgs/EFSET Certificate-1.png"
-                class="d-block w-100"
-                alt="EF SET - English C2 Proficient"
-            /></a>
-          </div>
-        </div>
-        <button
-          class="carousel-control-prev"
-          type="button"
-          data-bs-target="#carouselExampleIndicators"
-          data-bs-slide="prev"
-        >
-          <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">Previous</span>
-        </button>
-        <button
-          class="carousel-control-next"
-          type="button"
-          data-bs-target="#carouselExampleIndicators"
-          data-bs-slide="next"
-        >
-          <span class="carousel-control-next-icon" aria-hidden="true"></span>
-          <span class="visually-hidden">Next</span>
-        </button>
-      </div> -->
+    .gallery-header h1 {
+      font-size: 2.8rem;
+      font-weight: 300;
+      letter-spacing: 2px;
+      color: #1e2a36;
+      text-transform: uppercase;
+      margin-bottom: 0.25rem;
+    }
 
-      <!-- <div class="accordion" id="accordion">
-          <div class="accordion-item  my-1" style="background-color: #F2E8DA; border-color: #964f4c;">
+    .gallery-header h1 i {
+      color: #b08b5e;
+      margin-right: 10px;
+    }
 
-              <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne" style="background-color: #F2E8DA; color: #964f4c;">
-                МОЯ ИСТОРИЯ ЛЮБВИ
-              </button>
+    .gallery-header .subhead {
+      font-size: 1.1rem;
+      color: #5e6b7a;
+      font-style: italic;
+      border-bottom: 1px solid #dcd3c9;
+      display: inline-block;
+      padding-bottom: 0.75rem;
+      padding-left: 1.5rem;
+      padding-right: 1.5rem;
+    }
 
-            <div id="collapseOne" class="accordion-collapse collapse" aria-labelledby="headingOne" data-bs-parent="#accordionExample">
-              <div class="accordion-body">
-                <div class="maintext lead">
-                    <strong><p>Здравствуй, друг, меня зовут Максим, я начинающий тестировщик.</p></strong>
-                    <p class="abzac">С самого
-                    детства для меня игры были не самой главной забавой, что меня
-                    действительно привлекало и что мне действительно нравилось, так это
-                    обманывать скрипты, заботливо распиханные разработчиками, убегать за
-                    текстуры и смотреть как это отразится на моем игровом опыте.
-                  </p>
-                  <p class="abzac">
-                    Свой первый баг я нашел в 7 лет, играя в GTA: Vice City. Этот баг
-                    позволял мне зарабатывать много денег за трюки на мотоцикле. Суть в том,
-                    что главный персонаж не умел плавать, но почему-то мог заехать в океан,
-                    рядом с Оушен-Бич, и прекрасно проводить там время. Не
-                    теряя кислород, Томи Версетти доезжал до обрыва, какое-то время пролетал
-                    под текстурами и затем спаунился на пляже, живой и здоровый, с пачками денег за исполненный
-                    трюк. Это было незабываемо и дарило много эмоций.
-                  </p>
-                  <p class="abzac">
-                    <!-- найти этот скрипт, сделать ссылку -->
-      <!-- Став чуть постарше, мы с моим другом создавали простенький сайт на
-                    UCOZ, мечтая зарабатывать деньги на раздаче торрентов, надо ли говорить,
-                    что затея была не самая умная. В поисках денег, дорожка завела меня на
-                    WMZONA и SEOSPRINT, где я продавал коды по 5 рублей от пачек сигарет и
-                    крышек газировки, которые находил на улице, писал фейковые отзывы, и все
-                    в таком духе. Через какое-то время мне это надоело и я попытался
-                    автоматизировать рутинные задания, написал скрипт/аддон для браузера
-                    Firefox, начал использовать автокликеры, работа пошла быстрее, и все это
-                    приносило мне от 500 до 1000 рублей в неделю, неплохо для 11-летки, как
-                    по мне.
-                  </p> -->
-      <!-- <p class="abzac">
-                    Где-то с 13 лет мне захотелось стать "хакером", я начал искать все, что меня интересовало. Код писать я не умел,
-                    но у меня хорошо получалось находить уже готовые решения - снифферы,
-                    парсеры, брутеры, вирусы. Я научился
-                    <span class="blur"
-                      >парсить имейлы, брутфорсить аккаунты в соц-сетях, брутить
-                      сервера</span
-                    >, закидывая туда плашки с просьбой прислать денежную помощь,
-                    <span class="blur"
-                      ><a
-                        class="link"
-                        href="https://www.youtube.com/watch?v=QWRfWF4MR9c"
-                        target="_blank"
-                        >а также вшивать вирусы в экзешники</a
-                      ></span
-                    >, которые бы присылали всевозможные данные, интересовавшие меня, на мой
-                    первый ftp-сервер. Я не совсем осознавал, что это не правильно, для меня
-                    это была просто игра, которая позволяла мне купить парочку новых тайтлов
-                    на свой стим аккаунт, а также на аккаунты своих друзей для совместной
-                    игры, ведь так веселее.
-                  </p> -->
-      <!-- <p class="abzac">
-                    Также примерно в это время я осваивал Source SDK, ведь Counter-Strike:
-                    Source была моей любимой игрой, и для этой игры я и создал
-                    <a
-                      class="link"
-                      href="https://www.youtube.com/watch?v=cdaRZUijwtw"
-                      target="_blank"
-                    >
-                      несколько карт</a
-                    >
-                    с многотысячными скачиваниями и хорошими отзывами. Надо ли говорить, что
-                    я пытался найти лазейки на картах в этой игре, записывая видео Fraps'ом
-                    и редактируя в Sony Vegas Pro, крякнутых, само собой.
-                  </p>
-                  <p class="abzac">
-                    К сожалению многие видео не сохранились, как и игра по South Park, которую я начинал делать в Game Maker.
-                    Я сам рисовал текстуры и программировал взаимодействия между персонажами и
-                    окружением, и какого же было мое
-                    удивление, когда уже именитая студия выпустила "South Park: The Stick
-                    of Truth", где была реализована идея, которую я пытался воплотить за 7
-                    лет до выпуска их игры!
-                  </p>
-              </div>
-            </div>
-          </div>
-        </div>  -->
-      <figure>
-        <blockquote class="blockquote">
-          <p>Воспоминания не исчезнут, это же не зарплата.</p>
-        </blockquote>
-        <figcaption class="blockquote-footer" style="color: #522a28">
-          Эйкити Онидзука в 22 эпизоде GTO.
-        </figcaption>
-      </figure>
-      </div>
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 2rem;
+      max-width: 1400px;
+      margin: 0 auto 3rem auto;
+      padding: 0.5rem;
+    }
+
+    .art-card {
+      background: #ffffff;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.06), 0 4px 12px rgba(0, 0, 0, 0.03);
+      transition: transform 0.25s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #ede8e2;
+      cursor: pointer;
+    }
+
+    .art-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 36px rgba(0, 0, 0, 0.1), 0 8px 16px rgba(0, 0, 0, 0.05);
+    }
+
+    .card-image {
+      aspect-ratio: 4 / 3;
+      background-color: #e9e3db;
+      overflow: hidden;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .card-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.4s ease;
+    }
+
+    .art-card:hover .card-image img {
+      transform: scale(1.03);
+    }
+
+    .card-caption {
+      padding: 1rem 1.2rem 1.2rem 1.2rem;
+      background: #ffffff;
+      border-top: 1px solid #f0ebe5;
+    }
+
+    .card-caption h3 {
+      font-size: 1.25rem;
+      font-weight: 500;
+      color: #1e2a36;
+      margin-bottom: 0.3rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .card-caption p {
+      font-size: 0.9rem;
+      color: #6f7d8c;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 0.4rem;
+    }
+
+    .card-caption .year {
+      background: #f0ebe5;
+      padding: 0.2rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: #5e6b7a;
+    }
+
+    .lightbox {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: rgba(20, 20, 25, 0.92);
+      backdrop-filter: blur(6px);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      opacity: 0;
+      transition: opacity 0.3s ease;
+    }
+
+    .lightbox.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    .lightbox-content {
+      max-width: 90vw;
+      max-height: 90vh;
+      position: relative;
+      background: #1e1e1e;
+      border-radius: 16px;
+      overflow: hidden;
+      box-shadow: 0 30px 50px rgba(0, 0, 0, 0.7);
+      border: 2px solid rgba(255, 255, 255, 0.15);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .lightbox-content img {
+      display: block;
+      max-width: 90vw;
+      max-height: 80vh;
+      width: auto;
+      height: auto;
+      object-fit: contain;
+      background: #111;
+    }
+
+    .lightbox-caption {
+      background: #1e1e1e;
+      color: #f0f0f0;
+      padding: 1rem 2rem;
+      text-align: center;
+      font-size: 1.2rem;
+      width: 100%;
+      font-weight: 300;
+      letter-spacing: 0.5px;
+      border-top: 1px solid #333;
+    }
+
+    .lightbox-close {
+      position: absolute;
+      top: 20px;
+      right: 30px;
+      font-size: 2.5rem;
+      color: #f0f0f0;
+      cursor: pointer;
+      transition: color 0.2s;
+      line-height: 1;
+      z-index: 1010;
+      text-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+    }
+
+    .lightbox-close:hover { color: #d4b28c; }
+
+    .gallery-footer {
+      text-align: center;
+      margin-top: 2rem;
+      color: #8d9aa8;
+      font-size: 0.95rem;
+      border-top: 1px solid #e3ddd5;
+      padding-top: 2rem;
+      max-width: 1400px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .gallery-footer i { color: #b08b5e; margin: 0 4px; }
+
+    @media (max-width: 650px) {
+      body { padding: 1.2rem; }
+      .gallery-header h1 { font-size: 2rem; }
+      .gallery-grid { gap: 1.3rem; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); }
+      .lightbox-close { top: 10px; right: 15px; font-size: 2.2rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header class="gallery-header">
+    <h1><i class="fas fa-camera-retro"></i> Maksim Bauer</h1>
+    <div class="subhead">фотогалерея · моменты света и тени</div>
+  </header>
+
+  <main>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </main>
+
+  <div class="lightbox" id="lightbox">
+    <span class="lightbox-close" id="lightboxClose">&times;</span>
+    <div class="lightbox-content">
+      <img id="lightboxImage" src="" alt="Просмотр фотографии">
+      <div class="lightbox-caption" id="lightboxCaption"></div>
     </div>
-    <script type="text/javascript" src="js.js"></script>
-    <script
-      src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"
-      integrity="sha384-C6RzsynM9kWDrMNeT87bh95OGNyZPhcTNXj1NW7RuBCsyN/o0jlpcV8Qyq46cDfL"
-      crossorigin="anonymous"
-    ></script>
-  </body>
+  </div>
+
+  <footer class="gallery-footer">
+    <i class="fas fa-camera"></i> Maksim Bauer · <i class="fas fa-palette"></i> Галерея работ · <i class="fas fa-heart"></i> 2025
+  </footer>
+
+  <script>
+    (function() {
+      // ============================================================
+      // ВАШИ ФОТОГРАФИИ
+      // Замените имена файлов на свои (папка imgs/)
+      // ============================================================
+      const artworks = [
+        { src: 'imgs/photo1.jpg', title: 'Перед грозой', year: '2025', description: 'Тяжёлое небо над городом' },
+        { src: 'imgs/photo2.jpg', title: 'Золотая паутина', year: '2024', description: 'Ветви на фоне осенней листвы' },
+        { src: 'imgs/photo3.jpg', title: 'Заброшенные качели', year: '2024', description: 'Среди жёлтых деревьев' },
+        { src: 'imgs/photo4.jpg', title: 'Лесной натюрморт', year: '2025', description: 'Среди зелени и опавших листьев' },
+        { src: 'imgs/photo5.jpg', title: 'Шпиль', year: '2025', description: 'Здание с антенной и проводами' },
+        { src: 'imgs/photo6.jpg', title: 'Зимний двор', year: '2024', description: 'Снег, арка и заснеженная машина' },
+        { src: 'imgs/photo7.jpg', title: 'Птица над городом', year: '2025', description: 'Силуэт в сером небе' },
+        { src: 'imgs/photo8.jpg', title: 'Красные огни', year: '2024', description: 'Башенные краны в ночи' },
+        { src: 'imgs/photo9.jpg', title: 'Свет на асфальте', year: '2025', description: 'Ночная улица, фонарь и блики' }
+      ];
+
+      const galleryGrid = document.getElementById('galleryGrid');
+      const lightbox = document.getElementById('lightbox');
+      const lightboxImage = document.getElementById('lightboxImage');
+      const lightboxCaption = document.getElementById('lightboxCaption');
+      const lightboxClose = document.getElementById('lightboxClose');
+
+      function createCard(artwork, index) {
+        const card = document.createElement('div');
+        card.className = 'art-card';
+        card.dataset.index = index;
+
+        const imageContainer = document.createElement('div');
+        imageContainer.className = 'card-image';
+        const img = document.createElement('img');
+        img.src = artwork.src;
+        img.alt = artwork.title;
+        img.loading = 'lazy';
+        img.onerror = function() {
+          this.src = 'data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' width=\'400\' height=\'300\' viewBox=\'0 0 400 300\'%3E%3Crect width=\'400\' height=\'300\' fill=\'%23e9e3db\'/%3E%3Ctext x=\'50%\' y=\'50%\' font-family=\'Arial\' font-size=\'18\' fill=\'%238d9aa8\' text-anchor=\'middle\' dy=\'.3em\'%3EНет фото%3C/text%3E%3C/svg%3E';
+        };
+        imageContainer.appendChild(img);
+        card.appendChild(imageContainer);
+
+        const caption = document.createElement('div');
+        caption.className = 'card-caption';
+
+        const titleEl = document.createElement('h3');
+        titleEl.textContent = artwork.title;
+
+        const metaRow = document.createElement('p');
+        const descSpanEl = document.createElement('span');
+        descSpanEl.style.fontSize = '0.85rem';
+        descSpanEl.style.color = '#6f7d8c';
+        descSpanEl.style.maxWidth = '60%';
+        descSpanEl.style.whiteSpace = 'nowrap';
+        descSpanEl.style.overflow = 'hidden';
+        descSpanEl.style.textOverflow = 'ellipsis';
+        descSpanEl.textContent = artwork.description || '';
+
+        const yearSpan = document.createElement('span');
+        yearSpan.className = 'year';
+        yearSpan.textContent = artwork.year || '';
+
+        metaRow.appendChild(descSpanEl);
+        metaRow.appendChild(yearSpan);
+
+        caption.appendChild(titleEl);
+        caption.appendChild(metaRow);
+        card.appendChild(caption);
+
+        card.addEventListener('click', function(e) {
+          e.stopPropagation();
+          openLightbox(artwork);
+        });
+
+        return card;
+      }
+
+      artworks.forEach((art, idx) => {
+        galleryGrid.appendChild(createCard(art, idx));
+      });
+
+      function openLightbox(artwork) {
+        lightboxImage.src = artwork.src;
+        lightboxImage.alt = artwork.title;
+        lightboxCaption.textContent = artwork.title + (artwork.year ? ' · ' + artwork.year : '');
+        lightbox.classList.add('active');
+        document.body.style.overflow = 'hidden';
+      }
+
+      function closeLightbox() {
+        lightbox.classList.remove('active');
+        document.body.style.overflow = '';
+        lightboxImage.src = '';
+        lightboxCaption.textContent = '';
+      }
+
+      lightboxClose.addEventListener('click', closeLightbox);
+      lightbox.addEventListener('click', function(e) {
+        if (e.target === lightbox) closeLightbox();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && lightbox.classList.contains('active')) {
+          closeLightbox();
+        }
+      });
+    })();
+  </script>
+</body>
 </html>
