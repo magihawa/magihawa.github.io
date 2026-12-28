@@ -38,7 +38,8 @@
   const toTop           = document.getElementById('toTop');
 
   let artworks = [];
-  let currentIndex = 0;
+  let visibleList = [];      // текущая выборка (категория + поиск), в порядке отображения
+  let currentIndex = 0;      // индекс внутри visibleList
   let isZoomed = false;
   let lastFocused = null;
   let activeCategory = '__all__';
@@ -53,7 +54,6 @@
       return r.json();
     })
     .then(data => {
-      // 1.1 — сортировка по order, затем по году (убыв.), затем по title
       artworks = data.slice().sort((a, b) => {
         const oa = typeof a.order === 'number' ? a.order : 9999;
         const ob = typeof b.order === 'number' ? b.order : 9999;
@@ -64,7 +64,6 @@
         return (a.title || '').localeCompare(b.title || '', 'ru');
       });
 
-      // 1.7 — восстановление выбранной категории
       try {
         const savedCat = localStorage.getItem(CATEGORY_STORAGE);
         if (savedCat) activeCategory = savedCat;
@@ -167,7 +166,6 @@
     renderGallery();
   });
 
-  /* 1.2 — поиск */
   let searchTimer = null;
   searchInput.addEventListener('input', () => {
     clearTimeout(searchTimer);
@@ -263,13 +261,12 @@
     return picture;
   }
 
-  function createCard(art, globalIndex) {
+  function createCard(art, visibleIndex) {
     const card = document.createElement('div');
     card.className = 'art-card';
-    card.dataset.index = globalIndex;
+    card.dataset.index = visibleIndex;   // индекс внутри visibleList
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
-    // 3.2 — aria-label с описанием
     const ariaParts = [art.title || ''];
     if (art.year) ariaParts.push(art.year);
     if (art.description) ariaParts.push(art.description);
@@ -304,20 +301,15 @@
     caption.append(titleEl, descEl, metaRow);
     card.appendChild(caption);
 
-    buildPicture(art, globalIndex === 0).then(pic => {
+    buildPicture(art, visibleIndex === 0).then(pic => {
       imageContainer.appendChild(pic);
     });
 
     return card;
   }
 
-  function renderGallery() {
-    galleryRoot.innerHTML = '';
-
-    const indexed = artworks.map((art, i) => ({ art, index: i }));
-
-    const filtered = indexed.filter(x => {
-      const art = x.art;
+  function getFiltered() {
+    return artworks.filter(art => {
       const cat = (art.category || '').trim();
       if (activeCategory !== '__all__' && cat !== activeCategory) return false;
       if (searchQuery) {
@@ -327,21 +319,32 @@
       }
       return true;
     });
+  }
+
+  function renderGallery() {
+    galleryRoot.innerHTML = '';
+
+    // visibleList — порядок отображения (с учётом группировки по категориям/сериям)
+    const filtered = getFiltered();
 
     if (!filtered.length) {
+      visibleList = [];
       galleryRoot.innerHTML = '<p style="text-align:center;color:var(--muted);padding:2rem">Ничего не найдено.</p>';
       return;
     }
 
-    // Группировка по категории
+    // Группировка по категории, сохраняя порядок
     const groups = new Map();
-    filtered.forEach(x => {
-      const cat = (x.art.category || '').trim() || 'Без категории';
+    filtered.forEach(art => {
+      const cat = (art.category || '').trim() || 'Без категории';
       if (!groups.has(cat)) groups.set(cat, []);
-      groups.get(cat).push(x);
+      groups.get(cat).push(art);
     });
 
     const showTitles = groups.size > 1 || activeCategory === '__all__';
+
+    // Собираем visibleList в том порядке, в котором карточки пойдут в DOM
+    const ordered = [];
 
     groups.forEach((items, cat) => {
       const section = document.createElement('section');
@@ -360,42 +363,48 @@
         section.appendChild(title);
       }
 
-      // 4.1 — подгруппы по серии
       const seriesMap = new Map();
-      items.forEach(x => {
-        const s = (x.art.series || '').trim() || '__none__';
+      items.forEach(art => {
+        const s = (art.series || '').trim() || '__none__';
         if (!seriesMap.has(s)) seriesMap.set(s, []);
-        seriesMap.get(s).push(x);
+        seriesMap.get(s).push(art);
       });
 
       const hasSeries = [...seriesMap.keys()].some(k => k !== '__none__');
 
       seriesMap.forEach((sItems, seriesName) => {
-        if (hasSeries && seriesName !== '__none__') {
-          const seriesWrap = document.createElement('div');
-          seriesWrap.className = 'gallery-series';
+        const target = (hasSeries && seriesName !== '__none__')
+          ? (() => {
+              const wrap = document.createElement('div');
+              wrap.className = 'gallery-series';
+              const st = document.createElement('h3');
+              st.className = 'gallery-series-title';
+              st.textContent = seriesName;
+              wrap.appendChild(st);
+              const grid = document.createElement('div');
+              grid.className = 'gallery-grid';
+              wrap.appendChild(grid);
+              section.appendChild(wrap);
+              return grid;
+            })()
+          : (() => {
+              const grid = document.createElement('div');
+              grid.className = 'gallery-grid';
+              section.appendChild(grid);
+              return grid;
+            })();
 
-          const st = document.createElement('h3');
-          st.className = 'gallery-series-title';
-          st.textContent = seriesName;
-          seriesWrap.appendChild(st);
-
-          const grid = document.createElement('div');
-          grid.className = 'gallery-grid';
-          sItems.forEach(x => grid.appendChild(createCard(x.art, x.index)));
-          seriesWrap.appendChild(grid);
-
-          section.appendChild(seriesWrap);
-        } else {
-          const grid = document.createElement('div');
-          grid.className = 'gallery-grid';
-          sItems.forEach(x => grid.appendChild(createCard(x.art, x.index)));
-          section.appendChild(grid);
-        }
+        sItems.forEach(art => {
+          const vi = ordered.length;
+          ordered.push(art);
+          target.appendChild(createCard(art, vi));
+        });
       });
 
       galleryRoot.appendChild(section);
     });
+
+    visibleList = ordered;
   }
 
   /* ================= Делегирование событий ================= */
@@ -413,14 +422,15 @@
     openLightbox(+card.dataset.index);
   });
 
-  /* ================= Лайтбокс ================= */
+  /* ================= Лайтбокс (по visibleList) ================= */
   function updateCaption() {
-    const art = artworks[currentIndex];
+    const art = visibleList[currentIndex];
+    if (!art) return;
     lightboxCaption.textContent =
       (art.title || '') + (art.year ? ' · ' + art.year : '');
     lightboxTech.textContent = art.tech || '';
     lightboxDesc.textContent = art.description || '';
-    lightboxCounter.textContent = `${currentIndex + 1} / ${artworks.length}`;
+    lightboxCounter.textContent = `${currentIndex + 1} / ${visibleList.length}`;
   }
 
   function setImage(src) {
@@ -444,26 +454,27 @@
   }
 
   function preloadNeighbors(i) {
-    const n = artworks.length;
+    const n = visibleList.length;
     if (n < 2) return;
     [i - 1, i + 1].forEach(k => {
       const idx = (k + n) % n;
       const im = new Image();
-      im.src = artworks[idx].src;
+      im.src = visibleList[idx].src;
     });
   }
 
   function renderLightbox() {
+    if (!visibleList.length) return;
     resetZoom();
     updateCaption();
-    setImage(artworks[currentIndex].src);
+    setImage(visibleList[currentIndex].src);
     preloadNeighbors(currentIndex);
     history.replaceState(null, '', '#photo-' + (currentIndex + 1));
   }
 
-  function openLightbox(index) {
+  function openLightbox(visibleIndex) {
     lastFocused = document.activeElement;
-    currentIndex = index;
+    currentIndex = visibleIndex;
     lightbox.classList.add('active');
     document.body.style.overflow = 'hidden';
     renderLightbox();
@@ -484,12 +495,14 @@
   }
 
   function showNext() {
-    currentIndex = (currentIndex + 1) % artworks.length;
+    if (!visibleList.length) return;
+    currentIndex = (currentIndex + 1) % visibleList.length;
     renderLightbox();
   }
 
   function showPrev() {
-    currentIndex = (currentIndex - 1 + artworks.length) % artworks.length;
+    if (!visibleList.length) return;
+    currentIndex = (currentIndex - 1 + visibleList.length) % visibleList.length;
     renderLightbox();
   }
 
@@ -533,7 +546,6 @@
     if (!lightbox.classList.contains('active')) return;
 
     if (e.key === 'Escape') {
-      // 6.3 — сначала сбрасываем зум, потом закрываем
       if (isZoomed) { resetZoom(); return; }
       closeLightbox();
       return;
@@ -541,7 +553,7 @@
     if (e.key === 'ArrowRight') { showNext(); return; }
     if (e.key === 'ArrowLeft') { showPrev(); return; }
     if (e.key === 'Home') { currentIndex = 0; renderLightbox(); return; }
-    if (e.key === 'End') { currentIndex = artworks.length - 1; renderLightbox(); return; }
+    if (e.key === 'End') { currentIndex = visibleList.length - 1; renderLightbox(); return; }
 
     if (e.key === 'Tab') {
       const focusables = [
@@ -587,7 +599,7 @@
     }
   });
 
-  /* ================= Кнопка «Наверх» (1.8) ================= */
+  /* ================= Кнопка «Наверх» ================= */
   let topVisible = false;
   function updateToTop() {
     const shouldShow = window.scrollY > 400;
@@ -607,7 +619,7 @@
     const m = /^#photo-(\d+)$/.exec(location.hash);
     if (!m) return -1;
     const n = parseInt(m[1], 10);
-    if (n >= 1 && n <= artworks.length) return n - 1;
+    if (n >= 1 && n <= visibleList.length) return n - 1;
     return -1;
   }
 
