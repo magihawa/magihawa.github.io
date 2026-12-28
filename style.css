@@ -79,7 +79,7 @@ body {
   margin-bottom: 0.25rem;
   display: inline-flex;
   align-items: center;
-  gap: 0;              /* убран лишний пробел между логотипом и текстом */
+  gap: 0;
   padding-right: 56px;
 }
 
@@ -88,7 +88,7 @@ body {
   height: 44px;
   color: var(--accent);
   flex: none;
-  margin-right: 10px;  /* аккуратный отступ вместо gap */
+  margin-right: 10px;
   transition: transform .4s ease;
 }
 
@@ -173,6 +173,7 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
 
 /* ===== Секции по категориям ===== */
 .gallery-section {
+  width: 100%;
   max-width: 1400px;
   margin: 0 auto 3.5rem auto;
 }
@@ -214,9 +215,10 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
 /* ===== Сетка ===== */
 .gallery-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
-  gap: 2.2rem;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 2rem;
   padding: 0.5rem;
+  width: 100%;
 }
 
 .art-card {
@@ -240,30 +242,22 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
 .card-image {
   aspect-ratio: 4 / 3;
   background-color: var(--mat);
-  overflow: hidden;
   position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 18px;                 /* белый мат вокруг фото */
-  border-bottom: 1px solid var(--mat-line);
-}
-
-.card-image::after {
-  content: '';
-  position: absolute;
-  inset: 14px;
-  border: 1px solid var(--mat-line);
-  pointer-events: none;
+  padding: 16px;
+  overflow: hidden;
+  box-shadow: inset 0 0 0 1px var(--mat-line);
 }
 
 .card-image img {
   width: 100%;
   height: 100%;
-  object-fit: contain;           /* фото помещается целиком, без обрезки */
+  object-fit: contain;
   display: block;
+  background: transparent;
   transition: transform .4s ease, opacity .25s ease;
-  background: var(--mat);
 }
 
 .card-image img.loading { opacity: 0; }
@@ -531,9 +525,11 @@ html[data-theme="dark"] .theme-toggle .fa-moon { display: none; }
 
   .gallery-section-title { font-size: 1.25rem; margin-bottom: 1.1rem; }
 
-  .gallery-grid { gap: 1.5rem; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+  .gallery-grid {
+    gap: 1.3rem;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  }
   .card-image { padding: 12px; }
-  .card-image::after { inset: 9px; }
 
   .lightbox-close { top: 10px; right: 15px; font-size: 2.2rem; }
   .lightbox-nav { width: 44px; height: 44px; font-size: 1.1rem; }
