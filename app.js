@@ -37,9 +37,19 @@
   const lightboxSpinner = document.getElementById('lightboxSpinner');
   const toTop           = document.getElementById('toTop');
 
+  // Добавляем в caption лайтбокса строку taxonomy (если её ещё нет в разметке)
+  let lightboxTaxonomy = document.getElementById('lightboxTaxonomy');
+  if (!lightboxTaxonomy) {
+    lightboxTaxonomy = document.createElement('span');
+    lightboxTaxonomy.id = 'lightboxTaxonomy';
+    lightboxTaxonomy.className = 'lightbox-taxonomy';
+    const captionBox = lightboxCaption && lightboxCaption.parentElement;
+    if (captionBox) captionBox.insertBefore(lightboxTaxonomy, lightboxCaption.nextSibling);
+  }
+
   let artworks = [];
-  let visibleList = [];      // текущая выборка (категория + поиск), в порядке отображения
-  let currentIndex = 0;      // индекс внутри visibleList
+  let visibleList = [];
+  let currentIndex = 0;
   let isZoomed = false;
   let lastFocused = null;
   let activeCategory = '__all__';
@@ -261,10 +271,35 @@
     return picture;
   }
 
+  // Строка «Категория · Серия» для карточки
+  function buildTaxonomy(art) {
+    const tax = document.createElement('span');
+    tax.className = 'card-taxonomy';
+
+    const cat = (art.category || '').trim();
+    const series = (art.series || '').trim();
+
+    if (cat) tax.appendChild(document.createTextNode(cat));
+
+    if (series) {
+      const sep = document.createElement('span');
+      sep.className = 'sep';
+      sep.textContent = '·';
+      tax.appendChild(sep);
+
+      const ser = document.createElement('span');
+      ser.className = 'series';
+      ser.textContent = series;
+      tax.appendChild(ser);
+    }
+
+    return tax;
+  }
+
   function createCard(art, visibleIndex) {
     const card = document.createElement('div');
     card.className = 'art-card';
-    card.dataset.index = visibleIndex;   // индекс внутри visibleList
+    card.dataset.index = visibleIndex;
     card.setAttribute('role', 'button');
     card.setAttribute('tabindex', '0');
     const ariaParts = [art.title || ''];
@@ -289,15 +324,13 @@
     const metaRow = document.createElement('p');
     metaRow.className = 'card-meta';
 
-    const catEl = document.createElement('span');
-    catEl.className = 'card-category';
-    catEl.textContent = art.category || '';
+    const taxEl = buildTaxonomy(art);
 
     const yearEl = document.createElement('span');
     yearEl.className = 'card-year';
     yearEl.textContent = art.year || '';
 
-    metaRow.append(catEl, yearEl);
+    metaRow.append(taxEl, yearEl);
     caption.append(titleEl, descEl, metaRow);
     card.appendChild(caption);
 
@@ -324,7 +357,6 @@
   function renderGallery() {
     galleryRoot.innerHTML = '';
 
-    // visibleList — порядок отображения (с учётом группировки по категориям/сериям)
     const filtered = getFiltered();
 
     if (!filtered.length) {
@@ -333,7 +365,7 @@
       return;
     }
 
-    // Группировка по категории, сохраняя порядок
+    // Группировка только по категории; серия — внутри карточки
     const groups = new Map();
     filtered.forEach(art => {
       const cat = (art.category || '').trim() || 'Без категории';
@@ -343,7 +375,6 @@
 
     const showTitles = groups.size > 1 || activeCategory === '__all__';
 
-    // Собираем visibleList в том порядке, в котором карточки пойдут в DOM
     const ordered = [];
 
     groups.forEach((items, cat) => {
@@ -363,44 +394,16 @@
         section.appendChild(title);
       }
 
-      const seriesMap = new Map();
+      const grid = document.createElement('div');
+      grid.className = 'gallery-grid';
+
       items.forEach(art => {
-        const s = (art.series || '').trim() || '__none__';
-        if (!seriesMap.has(s)) seriesMap.set(s, []);
-        seriesMap.get(s).push(art);
+        const vi = ordered.length;
+        ordered.push(art);
+        grid.appendChild(createCard(art, vi));
       });
 
-      const hasSeries = [...seriesMap.keys()].some(k => k !== '__none__');
-
-      seriesMap.forEach((sItems, seriesName) => {
-        const target = (hasSeries && seriesName !== '__none__')
-          ? (() => {
-              const wrap = document.createElement('div');
-              wrap.className = 'gallery-series';
-              const st = document.createElement('h3');
-              st.className = 'gallery-series-title';
-              st.textContent = seriesName;
-              wrap.appendChild(st);
-              const grid = document.createElement('div');
-              grid.className = 'gallery-grid';
-              wrap.appendChild(grid);
-              section.appendChild(wrap);
-              return grid;
-            })()
-          : (() => {
-              const grid = document.createElement('div');
-              grid.className = 'gallery-grid';
-              section.appendChild(grid);
-              return grid;
-            })();
-
-        sItems.forEach(art => {
-          const vi = ordered.length;
-          ordered.push(art);
-          target.appendChild(createCard(art, vi));
-        });
-      });
-
+      section.appendChild(grid);
       galleryRoot.appendChild(section);
     });
 
@@ -422,7 +425,7 @@
     openLightbox(+card.dataset.index);
   });
 
-  /* ================= Лайтбокс (по visibleList) ================= */
+  /* ================= Лайтбокс ================= */
   function updateCaption() {
     const art = visibleList[currentIndex];
     if (!art) return;
@@ -430,6 +433,25 @@
       (art.title || '') + (art.year ? ' · ' + art.year : '');
     lightboxTech.textContent = art.tech || '';
     lightboxDesc.textContent = art.description || '';
+
+    // Категория · Серия
+    const tax = lightboxTaxonomy;
+    tax.innerHTML = '';
+    const cat = (art.category || '').trim();
+    const series = (art.series || '').trim();
+    if (cat) tax.appendChild(document.createTextNode(cat));
+    if (series) {
+      const sep = document.createElement('span');
+      sep.className = 'sep';
+      sep.textContent = '·';
+      tax.appendChild(sep);
+      const ser = document.createElement('span');
+      ser.className = 'series';
+      ser.textContent = series;
+      tax.appendChild(ser);
+    }
+    tax.style.display = (cat || series) ? '' : 'none';
+
     lightboxCounter.textContent = `${currentIndex + 1} / ${visibleList.length}`;
   }
 
@@ -490,6 +512,7 @@
     lightboxTech.textContent = '';
     lightboxDesc.textContent = '';
     lightboxCounter.textContent = '';
+    if (lightboxTaxonomy) lightboxTaxonomy.innerHTML = '';
     history.replaceState(null, '', location.pathname + location.search);
     if (lastFocused && typeof lastFocused.focus === 'function') lastFocused.focus();
   }
